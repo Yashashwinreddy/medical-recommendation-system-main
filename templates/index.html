@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Healthcare Recommendation System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg, #e6f7f9, #f4f9fb);
+    min-height:100vh;
+    padding:40px 20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.header h1{
+    color:#0f4c75;
+    font-weight:600;
+}
+
+.header p{
+    color:#4a5568;
+    font-size:14px;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:16px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.05);
+    margin-bottom:30px;
+}
+
+input[type="text"]{
+    width:100%;
+    padding:14px;
+    border-radius:10px;
+    border:1px solid #d1e3ea;
+    font-size:14px;
+    margin-top:10px;
+    transition:0.3s;
+}
+
+input[type="text"]:focus{
+    border-color:#00a8a8;
+    outline:none;
+    box-shadow:0 0 0 3px rgba(0,168,168,0.15);
+}
+
+button{
+    margin-top:20px;
+    padding:12px 25px;
+    border:none;
+    border-radius:10px;
+    background:#00a8a8;
+    color:white;
+    font-weight:500;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#007c7c;
+}
+
+.result-box{
+    background:white;
+    border-radius:16px;
+    padding:30px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.06);
+}
+
+.section-title{
+    font-weight:600;
+    color:#0f4c75;
+    margin-bottom:15px;
+}
+
+.info-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap:20px;
+}
+
+.info-card{
+    background:#f7fcfc;
+    padding:15px;
+    border-radius:12px;
+    border:1px solid #e1f2f2;
+}
+
+.info-card ul{
+    padding-left:18px;
+    margin-top:8px;
+}
+
+.label{
+    font-weight:600;
+    color:#00a8a8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Healthcare Recommendation System</h1>
+        <p>AI-powered disease prediction and personalized medical guidance</p>
+    </div>
+
+    <div class="card">
+        <form action="/predict" method="post">
+            <label class="label">Enter Your Symptoms</label>
+            <input type="text" name="symptoms" placeholder="e.g. fever, headache, nausea" required>
+            <button type="submit">Analyze Symptoms</button>
+        </form>
+    </div>
+
+    {% if prediction %}
+    <div class="result-box">
+
+        <div class="section-title">Prediction Result</div>
+
+        <p><span class="label">Disease:</span> {{ disease }}</p>
+
+        <p style="margin-top:10px;">
+            <span class="label">Description:</span> {{ description }}
+        </p>
+
+        <div class="info-grid" style="margin-top:20px;">
+
+            <!-- Precautions -->
+            <div class="info-card">
+                <div class="label">Precautions</div>
+                {% if precautions %}
+                    {% set prec_list = precautions if precautions is sequence and precautions is not string else precautions.split(',') %}
+                    <ul>
+                        {% for p in prec_list %}
+                        {% if p|trim %}<li>{{ p|trim }}</li>{% endif %}
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div>Not available.</div>
+                {% endif %}
+            </div>
+
+            <!-- Medications -->
+            <div class="info-card">
+                <div class="label">Medications</div>
+                {% if medications %}
+                    {% set med_list = medications if medications is sequence and medications is not string else medications.split(',') %}
+                    <ul>
+                        {% for m in med_list %}
+                        {% if m|trim %}<li>{{ m|trim }}</li>{% endif %}
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div>Not available.</div>
+                {% endif %}
+            </div>
+
+            <!-- Workout -->
+            <div class="info-card">
+                <div class="label">Workout</div>
+                {% if workout %}
+                    {% set w_list = workout if workout is sequence and workout is not string else workout.split(',') %}
+                    <ul>
+                        {% for w in w_list %}
+                        {% if w|trim %}<li>{{ w|trim }}</li>{% endif %}
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div>Not available.</div>
+                {% endif %}
+            </div>
+
+            <!-- Diet -->
+            <div class="info-card">
+                <div class="label">Diet</div>
+                {% if diet %}
+                    {% set d_list = diet if diet is sequence and diet is not string else diet.split(',') %}
+                    <ul>
+                        {% for d in d_list %}
+                        {% if d|trim %}<li>{{ d|trim }}</li>{% endif %}
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div>Not available.</div>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- Matched Symptoms -->
+        <div style="margin-top:20px;">
+            <span class="label">Matched Symptoms:</span>
+            {{ symptoms|join(', ') }}
+        </div>
+
+        <!-- Analysis Details -->
+        {% if rationale or kg_support %}
+        <hr style="margin: 20px 0;">
+        <div class="section-title">Analysis Details</div>
+
+
+        {% if rationale %}
+        <p><span class="label">Reasoning:</span> {{ rationale }}</p>
+        {% endif %}
+        {% endif %}
+
+        
+
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
